@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creador de CV Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --dark: #1e293b;
+            --bg: #f8fafc;
+            --text: #334155;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* --- Panel de Edición --- */
+        .editor-panel {
+            width: 400px;
+            background: white;
+            padding: 2rem;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.05);
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        h2 { color: var(--dark); font-weight: 700; margin-top: 0; }
+        label { display: block; margin: 10px 0 5px; font-size: 0.85rem; font-weight: 600; }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
+            margin-bottom: 10px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-download {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .btn-download:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        /* --- Vista Previa (Simulación A4) --- */
+        .preview-panel {
+            flex: 1;
+            background: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        #cv-document {
+            background: white;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 30mm 20mm;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        /* Estilos Internos del CV */
+        .cv-header { border-bottom: 3px solid var(--primary); padding-bottom: 20px; margin-bottom: 30px; }
+        .cv-name { margin: 0; font-size: 32px; color: var(--dark); text-transform: uppercase; letter-spacing: 1px; }
+        .cv-title { margin: 5px 0; color: var(--primary); font-weight: 500; font-size: 1.2rem; }
+        .cv-contact { font-size: 0.9rem; color: #64748b; margin-top: 10px; }
+
+        .cv-section { margin-bottom: 25px; }
+        .cv-section-title { 
+            font-size: 1.1rem; 
+            font-weight: 700; 
+            color: var(--dark); 
+            text-transform: uppercase; 
+            margin-bottom: 10px;
+            background: #f1f5f9;
+            padding: 5px 10px;
+            border-left: 4px solid var(--primary);
+        }
+        .cv-content { line-height: 1.6; white-space: pre-line; }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; }
+            .editor-panel { width: 100%; height: auto; }
+            #cv-document { transform: scale(0.4); transform-origin: top center; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="editor-panel">
+        <h2>📝 Tu Información</h2>
+        
+        <label>Nombre Completo</label>
+        <input type="text" id="inName" placeholder="Ej. Juan Pérez" oninput="sync()">
+
+        <label>Puesto / Profesión</label>
+        <input type="text" id="inRole" placeholder="Ej. Desarrollador Fullstack" oninput="sync()">
+
+        <label>Email y Teléfono</label>
+        <input type="text" id="inContact" placeholder="juan@email.com | +54 123 456" oninput="sync()">
+
+        <label>Perfil Profesional</label>
+        <textarea id="inProfile" rows="4" placeholder="Breve descripción de tus fortalezas..." oninput="sync()"></textarea>
+
+        <label>Experiencia Laboral</label>
+        <textarea id="inExp" rows="6" placeholder="• Empresa A (2020-2023): Logros clave..." oninput="sync()"></textarea>
+
+        <label>Formación Académica</label>
+        <textarea id="inEdu" rows="4" placeholder="• Universidad Nacional: Licenciatura..." oninput="sync()"></textarea>
+
+        <button class="btn-download" onclick="exportPDF()">🚀 Descargar en PDF</button>
+    </aside>
+
+    <main class="preview-panel">
+        <article id="cv-document">
+            <header class="cv-header">
+                <h1 class="cv-name" id="outName">TU NOMBRE</h1>
+                <p class="cv-title" id="outRole">Tu Profesión</p>
+                <div class="cv-contact" id="outContact">contacto@ejemplo.com | Ciudad, País</div>
+            </header>
+
+            <section class="cv-section">
+                <div class="cv-section-title">Perfil</div>
+                <div class="cv-content" id="outProfile">Escribe tu perfil profesional en el panel de la izquierda para verlo reflejado aquí.</div>
+            </section>
+
+            <section class="cv-section">
+                <div class="cv-section-title">Experiencia</div>
+                <div class="cv-content" id="outExp">Detalla tus trabajos anteriores.</div>
+            </section>
+
+            <section class="cv-section">
+                <div class="cv-section-title">Educación</div>
+                <div class="cv-content" id="outEdu">Tus títulos y cursos.</div>
+            </section>
+        </article>
+    </main>
+
+    <script>
+        // Sincronización en tiempo real
+        function sync() {
+            document.getElementById('outName').innerText = document.getElementById('inName').value || "TU NOMBRE";
+            document.getElementById('outRole').innerText = document.getElementById('inRole').value || "Tu Profesión";
+            document.getElementById('outContact').innerText = document.getElementById('inContact').value || "contacto@ejemplo.com | Ciudad, País";
+            document.getElementById('outProfile').innerText = document.getElementById('inProfile').value || "Descripción del perfil...";
+            document.getElementById('outExp').innerText = document.getElementById('inExp').value || "Detalles de experiencia...";
+            document.getElementById('outEdu').innerText = document.getElementById('inEdu').value || "Detalles de educación...";
+        }
+
+        // Función para descargar el PDF
+        function exportPDF() {
+            const element = document.getElementById('cv-document');
+            const opt = {
+                margin: 0,
+                filename: 'Mi_Curriculum_Profesional.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 3, useCORS: true }, // Mayor escala = mejor calidad
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Ejecutar descarga
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>

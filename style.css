@@ -1,0 +1,59 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f2f5;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    display: flex;
+    gap: 20px;
+    max-width: 1100px;
+    width: 100%;
+}
+
+.editor {
+    flex: 1;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+input, textarea {
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    display: block;
+}
+
+button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* Estilos de la "Hoja" de CV */
+.preview-container {
+    flex: 1;
+}
+
+.cv-page {
+    background: white;
+    width: 210mm; /* Ancho A4 aproximado */
+    min-height: 297mm;
+    padding: 20mm;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    transform: scale(0.6); /* Para que quepa en pantalla */
+    transform-origin: top left;
+}
+
+.subtitle { color: #555; text-transform: uppercase; }
+.section h4 { border-bottom: 2px solid #007bff; padding-bottom: 5px; }
